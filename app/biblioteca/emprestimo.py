@@ -2,17 +2,28 @@ LIMITE_ATRASO_LEVE = 7
 VALOR_DIARIA_LEVE = 1.5
 VALOR_DIARIA_GRAVE = 3.0
 TAXA_FIXA_GRAVE = 5.0
+TETO_MAXIMO_MULTA = 60.0
 
 def calcular_multa_atraso(dias_atraso: int, perfil_leitor: str = "aluno") -> float:
-    if dias_atraso <= 0:
-        return 0.0
-    elif dias_atraso <= 7:
+    perfil_leitor = perfil_leitor.strip().lower()
 
-        return dias_atraso * 1.50
-
-        pass
+    if perfil_leitor == "professor":
+        fator = 0.50
+    elif perfil_leitor == "funcionario":
+        fator = 0.80
     else:
+        fator = 1.00
 
-        dias_atraso * 3.00 + 5.00
+    if dias_atraso <= 0:
+        valor = 0.0
 
-        pass
+    elif dias_atraso <= LIMITE_ATRASO_LEVE:
+        valor = dias_atraso * VALOR_DIARIA_LEVE
+
+    else:
+        valor = dias_atraso * VALOR_DIARIA_GRAVE + TAXA_FIXA_GRAVE
+
+    valor = valor * fator
+    valor = min(valor, TETO_MAXIMO_MULTA)
+
+    return round(valor, 2)
